@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Texpark AI</string>
+    <!-- Google AdMob App ID -->
+    <string name="admob_app_id">ca-app-pub-6178402035798483~3591621911</string>
+</resources>

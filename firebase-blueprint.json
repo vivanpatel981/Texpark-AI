@@ -1,0 +1,225 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated creator profile, theme accent, app language, Rebels wallet balance, and referral metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Creator display name." },
+        "bio": { "type": "string", "description": "Optional creator bio shown on Profile." },
+        "photoUrl": { "type": "string", "description": "Optional Google profile photo URL." },
+        "darkTheme": { "type": "boolean", "description": "Whether dark studio theme is enabled." },
+        "themeAccent": { "type": "string", "description": "Selected theme accent preset key." },
+        "appLanguage": { "type": "string", "description": "Selected app interface language code." },
+        "rebelsBalance": { "type": "integer", "description": "Rebels virtual currency balance (starts at 100)." },
+        "referralCode": { "type": "string", "description": "Shareable referral code for this user." },
+        "referredBy": { "type": "string", "description": "Optional referral code claimed by this user." },
+        "totalReferrals": { "type": "integer", "description": "Count of successful referrals or claims." },
+        "streakCount": { "type": "integer", "description": "Consecutive daily login streak counter." },
+        "bestStreak": { "type": "integer", "description": "Highest consecutive daily login streak achieved." },
+        "lastActiveDate": { "type": "string", "description": "ISO date string (YYYY-MM-DD) of last studio activity." },
+        "lastStreakRewardDate": { "type": "string", "description": "ISO date string (YYYY-MM-DD) when daily streak Rebels bonus was last awarded." },
+        "lastStreakBonusRebels": { "type": "integer", "description": "Most recent daily streak Rebels bonus awarded." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "displayName", "darkTheme", "themeAccent", "appLanguage", "rebelsBalance", "referralCode", "totalReferrals", "streakCount", "createdAt", "updatedAt"]
+    },
+    "GalleryAsset": {
+      "title": "GalleryAsset",
+      "description": "Saved media, 3D asset, or design organized in the user's Cloud Gallery grid.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "assetCategory": { "type": "string", "enum": ["MEDIA", "ASSET_3D", "DESIGN"] },
+        "sourceForge": { "type": "string" },
+        "folderName": { "type": "string" },
+        "prompt": { "type": "string" },
+        "previewText": { "type": "string" },
+        "thumbnailBase64": { "type": "string" },
+        "payloadJson": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "assetCategory", "sourceForge", "folderName", "prompt", "previewText", "favorite", "createdAt", "updatedAt"]
+    },
+    "ReferralDirectoryEntry": {
+      "title": "ReferralDirectoryEntry",
+      "description": "Publicly verifiable referral code ownership mapping.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "code": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "code", "createdAt", "updatedAt"]
+    },
+    "StudioNote": {
+      "title": "StudioNote",
+      "description": "Saved creator note or AI output in the Notes Vault.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "sourceTool": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "tags": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "sourceTool", "pinned", "tags", "createdAt", "updatedAt"]
+    },
+    "BrandKit": {
+      "title": "BrandKit",
+      "description": "Brand voice, audience, and visual palette context for AI prompts.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string" },
+        "tagline": { "type": "string" },
+        "audience": { "type": "string" },
+        "voiceTone": { "type": "string" },
+        "primaryHex": { "type": "string" },
+        "accentHex": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "tagline", "audience", "voiceTone", "primaryHex", "accentHex", "createdAt", "updatedAt"]
+    },
+    "CustomFontStyle": {
+      "title": "CustomFontStyle",
+      "description": "Saved font pairing, typography scale, spacing, and card color style.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "headingFontKey": { "type": "string" },
+        "bodyFontKey": { "type": "string" },
+        "fontSizeSp": { "type": "integer" },
+        "letterSpacingSp": { "type": "number" },
+        "paletteKey": { "type": "string" },
+        "alignment": { "type": "string", "enum": ["START", "CENTER", "END"] },
+        "sampleText": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "headingFontKey", "bodyFontKey", "fontSizeSp", "letterSpacingSp", "paletteKey", "alignment", "sampleText", "createdAt", "updatedAt"]
+    },
+    "GenerationHistoryItem": {
+      "title": "GenerationHistoryItem",
+      "description": "Saved record from Text-to-Everything Forges or Fancy Text tool.",
+      "type": "object",
+      "properties": {
+        "toolType": { "type": "string" },
+        "prompt": { "type": "string" },
+        "summary": { "type": "string" },
+        "favorite": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["toolType", "prompt", "summary", "favorite", "createdAt", "updatedAt"]
+    },
+    "SlideDeck": {
+      "title": "SlideDeck",
+      "description": "Multi-slide carousel deck created in Slides Builder.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "themeKey": { "type": "string" },
+        "slides": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "themeKey", "slides", "createdAt", "updatedAt"]
+    },
+    "RebelsLedgerEntry": {
+      "title": "RebelsLedgerEntry",
+      "description": "Itemized Rebels credit and deduction ledger transaction.",
+      "type": "object",
+      "properties": {
+        "delta": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "actionLabel": { "type": "string" },
+        "toolType": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["CREDIT", "SPEND"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["delta", "balanceAfter", "actionLabel", "toolType", "entryType", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Persistent realtime AI assistant conversation thread.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Thread title derived from initial user prompt." },
+        "preview": { "type": "string", "description": "Latest message preview snippet." },
+        "messageCount": { "type": "integer", "description": "Total persisted messages in this thread." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "preview", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message turn inside a realtime AI assistant chat thread.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["user", "model"] },
+        "text": { "type": "string" },
+        "hasImage": { "type": "boolean" },
+        "sequence": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["role", "text", "hasImage", "sequence", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile document."
+    },
+    "/users/{userId}/gallery/{assetId}": {
+      "schema": { "$ref": "#/entities/GalleryAsset" },
+      "description": "User-scoped Cloud Gallery for media, 3D assets, and designs."
+    },
+    "/referrals/{code}": {
+      "schema": { "$ref": "#/entities/ReferralDirectoryEntry" },
+      "description": "Referral code lookup directory."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudioNote" },
+      "description": "User-scoped Notes Vault collection."
+    },
+    "/users/{userId}/brandKit/{kitId}": {
+      "schema": { "$ref": "#/entities/BrandKit" },
+      "description": "User-scoped Brand Kit settings."
+    },
+    "/users/{userId}/customStyles/{styleId}": {
+      "schema": { "$ref": "#/entities/CustomFontStyle" },
+      "description": "Saved custom font pairing styles."
+    },
+    "/users/{userId}/history/{historyId}": {
+      "schema": { "$ref": "#/entities/GenerationHistoryItem" },
+      "description": "Saved AI and typography generation history."
+    },
+    "/users/{userId}/decks/{deckId}": {
+      "schema": { "$ref": "#/entities/SlideDeck" },
+      "description": "User-scoped Slide/Carousel decks."
+    },
+    "/users/{userId}/rebelsLedger/{entryId}": {
+      "schema": { "$ref": "#/entities/RebelsLedgerEntry" },
+      "description": "Itemized Rebels transaction ledger for credits and deductions."
+    },
+    "/users/{userId}/chatThreads/{threadId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "User-scoped realtime AI assistant conversation threads."
+    },
+    "/users/{userId}/chatThreads/{threadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Ordered user and AI assistant messages within a chat thread."
+    }
+  }
+}

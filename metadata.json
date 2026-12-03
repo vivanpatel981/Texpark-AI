@@ -1,0 +1,6 @@
+{
+  "name": "Texpark AI",
+  "description": "Texpark AI workspace featuring Texpark AI Chat with message history and styled composer, Texpark All-in-One Translator, 34 bundled Google Fonts connected across Fonts Studio and Symbols Vault, unified Gallery & History storage for chats and projects, Notes Vault, daily streak bonuses, and Rebels credits.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
