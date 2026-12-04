@@ -10,8 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  release:
-    name: Build Signed Release APK & AAB
+  release-apk:
+    name: Build Signed Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -27,97 +27,23 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Validate release signing secrets
-        env:
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -z "${STORE_PASSWORD}" ] || [ -z "${KEY_PASSWORD}" ]; then
-            echo "::error::Missing STORE_PASSWORD or KEY_PASSWORD in GitHub Repository Secrets (Settings -> Secrets and variables -> Actions)."
-            exit 1
-          fi
-
-      - name: Resolve or generate upload keystore
-        id: keystore
+      - name: Build and verify signed release APK
+        id: build_apk
         env:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
-        run: |
-          set -e
-          KEYSTORE_FILE="${{ github.workspace }}/my-upload-key.jks"
-          if [ -n "${UPLOAD_KEYSTORE_BASE64}" ]; then
-            echo "Restoring existing upload keystore from UPLOAD_KEYSTORE_BASE64 secret..."
-            printf '%s' "${UPLOAD_KEYSTORE_BASE64}" | base64 --decode > "${KEYSTORE_FILE}"
-            echo "generated_keystore=false" >> "${GITHUB_OUTPUT}"
-          else
-            echo "Generating new RSA-2048 upload keystore (alias: upload)..."
-            keytool -genkeypair -v \
-              -keystore "${KEYSTORE_FILE}" \
-              -storetype PKCS12 \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 9125 \
-              -alias upload \
-              -storepass "${STORE_PASSWORD}" \
-              -keypass "${KEY_PASSWORD}" \
-              -dname "CN=Texpark AI, OU=Mobile, O=Texpark, L=Unknown, S=Unknown, C=US"
-            echo "generated_keystore=true" >> "${GITHUB_OUTPUT}"
-          fi
+        run: bash scripts/build-release-apk.sh
 
-          echo "=== Upload Keystore Fingerprints (add SHA-1 to Firebase Console before Play release) ==="
-          keytool -list -v \
-            -keystore "${KEYSTORE_FILE}" \
-            -alias upload \
-            -storepass "${STORE_PASSWORD}" | grep -E "SHA1:|SHA256:" || true
-
-      - name: Build signed release APK and AAB
-        env:
-          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon --stacktrace
-
-      - name: Stage publishable files in download folder and verify signatures
-        run: |
-          set -e
-          APK_SRC="app/build/outputs/apk/release/app-release.apk"
-          AAB_SRC="app/build/outputs/bundle/release/app-release.aab"
-
-          if [ ! -f "${APK_SRC}" ]; then
-            echo "::error::Expected release APK not found at ${APK_SRC}"
-            exit 1
-          fi
-          if [ ! -f "${AAB_SRC}" ]; then
-            echo "::error::Expected release AAB not found at ${AAB_SRC}"
-            exit 1
-          fi
-
-          mkdir -p download
-          cp "${APK_SRC}" "download/Texpark-AI-releasable.apk"
-          cp "${AAB_SRC}" "download/Texpark-AI-releasable.aab"
-
-          APKSIGNER=$(find "${ANDROID_HOME}/build-tools" -name "apksigner" | sort -V | tail -n 1 || true)
-          if [ -n "${APKSIGNER}" ]; then
-            "${APKSIGNER}" verify --print-certs "download/Texpark-AI-releasable.apk"
-          fi
-          jarsigner -verify "download/Texpark-AI-releasable.aab"
-
-          ls -lh download/Texpark-AI-releasable.apk download/Texpark-AI-releasable.aab
-
-      - name: Upload publishable download bundle
+      - name: Upload Texpark-AI-releasable.apk
         uses: actions/upload-artifact@v4
         with:
           name: Texpark-AI-download
-          path: |
-            download/Texpark-AI-releasable.apk
-            download/Texpark-AI-releasable.aab
+          path: download/Texpark-AI-releasable.apk
           if-no-files-found: error
 
       - name: Upload generated upload keystore backup
-        if: steps.keystore.outputs.generated_keystore == 'true'
+        if: steps.build_apk.outputs.generated_keystore == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: upload-keystore-backup
