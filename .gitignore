@@ -18,6 +18,4 @@ local.properties
 debug.keystore
 *-debug.log
 *.jks
-download/*.apk
-download/*.aab
 
